@@ -1,0 +1,49 @@
+services:
+  mongo:
+    image: mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+      MONGO_INITDB_DATABASE: desafio-genyo
+    volumes:
+      - mongo_data:/data/db
+      - ./db/01-init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+
+  mongo-express:
+    image: mongo-express
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
+      ME_CONFIG_BASICAUTH_ENABLED: true
+      ME_CONFIG_BASICAUTH_USERNAME: user
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+
+  api:
+    build: ./api
+    environment:
+      MONGO_URI: mongodb://genyo:desafio@mongo:27017/desafio-genyo
+    depends_on:
+      - mongo
+  #      mongo:
+  #        condition: service_healthy
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web
+      - api
+
+volumes:
+  mongo_data:

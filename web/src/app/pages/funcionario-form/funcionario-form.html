@@ -1,0 +1,125 @@
+<main class="container py-4" style="max-width: 720px;">
+  <h1 class="h3 mb-3">Novo funcionário</h1>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="nome">Nome</label>
+      <input
+        id="nome"
+        type="text"
+        class="form-control"
+        formControlName="nome"
+        [class.is-invalid]="form.controls.nome.invalid && form.controls.nome.touched"
+      >
+      <div class="invalid-feedback">
+        @if (form.controls.nome.errors?.["required"]) { Nome é obrigatório. }
+        @if (form.controls.nome.errors?.["pattern"]) { Nome não pode conter
+        números. }
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="admissao">Data de admissão</label>
+        <input
+          id="admissao"
+          type="date"
+          class="form-control"
+          formControlName="dataAdmissao"
+          [class.is-invalid]="form.controls.dataAdmissao.invalid && form.controls.dataAdmissao.touched"
+        >
+        <div class="invalid-feedback">
+          @if (form.controls.dataAdmissao.errors?.["required"]) { Data de
+          admissão é obrigatório }
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="demissao"
+          >Data de demissão (opcional)</label
+        >
+        <input
+          id="demissao"
+          type="date"
+          class="form-control"
+          formControlName="dataDemissao"
+        >
+        @if (form.errors?.["periodoInvalido"]) {
+        <div class="text-danger small">
+          Demissão não pode ser anterior à admissão.
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="inicio">Início do expediente</label>
+        <input
+          id="inicio"
+          type="time"
+          class="form-control"
+          formControlName="horaInicioExpediente"
+          [class.is-invalid]="form.controls.horaInicioExpediente.invalid && form.controls.horaInicioExpediente.touched"
+        >
+        <div class="invalid-feedback">
+          @if (form.controls.horaInicioExpediente.errors?.["required"]) { Inicio
+          de expediente é obrigatório }
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="fim">Fim do expediente</label>
+        <input
+          id="fim"
+          type="time"
+          class="form-control"
+          formControlName="horaFimExpediente"
+          [class.is-invalid]="form.controls.horaFimExpediente.invalid && form.controls.horaFimExpediente.touched"
+        >
+        <div class="invalid-feedback">
+          @if (form.controls.horaFimExpediente.errors?.["required"]) { Fim de
+          expediente é obrigatório }
+        </div>
+        @if (form.errors?.["expedienteInvalido"]) {
+        <div class="text-danger small">
+          Fim não pode ser anterior ao início.
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="periodicidade"
+        >Periodicidade do fechamento</label
+      >
+      <select
+        id="periodicidade"
+        class="form-select"
+        formControlName="periodicidade"
+        [class.is-invalid]="form.controls.periodicidade.invalid && form.controls.periodicidade.touched"
+      >
+        <option [ngValue]="null" disabled>Selecione…</option>
+        @for (p of periodicidades; track p) {
+        <option [ngValue]="p">{{ p }}</option>
+        }
+      </select>
+      <div class="invalid-feedback">
+        @if (form.controls.periodicidade.errors?.["required"]) { Periodicidade }
+      </div>
+    </div>
+
+    <!-- Cálculos automáticos (PDF 3.5 / 3.6) -->
+    <div class="alert alert-info">
+      <div>
+        Dias trabalhados: <strong>{{ diasTrabalhados() ?? "-" }}</strong>
+      </div>
+      <div>Horas por dia: <strong>{{ horasPorDia() ?? "-" }}</strong></div>
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="salvando()">
+      {{ salvando() ? "Salvando…" : "Cadastrar" }}
+    </button>
+    <a class="btn btn-outline-secondary ms-2" routerLink="/funcionarios">
+      Cancelar
+    </a>
+  </form>
+</main>
